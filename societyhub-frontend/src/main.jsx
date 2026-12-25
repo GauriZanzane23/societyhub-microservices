@@ -40,7 +40,7 @@ function Login({ onLogin }) {
   return (
     <div className="auth">
     <section>
-      <h1>SocietyHub</h1>
+      <h1>Green Valley Residency</h1>
       <p>Your society's notices, dues, complaints and visitors in one place.</p>
     </section>
     <form className="login" onSubmit={submit}>
@@ -158,7 +158,7 @@ function Page({ id, admin, onExpired }) {
       {receipt && (
         <div className="overlay">
           <div className="receipt">
-            <h3>SocietyHub payment receipt</h3>
+            <h3>Green Valley Residency payment receipt</h3>
             <p>Receipt no. V-{receipt.id}</p>
             {['visitor_name', 'visit_date', 'entry_time', 'purpose', 'amount', 'pay_mode'].map(c => (
               <p key={c}><b>{label(c)}:</b> {c === 'amount' ? '₹' : ''}{receipt[c]}</p>))}
@@ -177,7 +177,7 @@ function App() {
   return (
     <div className="shell">
       <nav>
-        <h1>SocietyHub</h1>
+        <h1>Green Valley Residency</h1>
         {['home', ...Object.keys(PAGES)].filter(k => admin || k !== 'residents').map(k => (
           <button key={k} aria-current={k === page ? 'page' : undefined} onClick={() => setPage(k)}><span>{ICONS[k]}</span>{PAGES[k]?.[0] || 'Dashboard'}</button>))}
         <button onClick={() => api('logout', 'POST').finally(() => setUser(null))}>Log out {user.name}</button>
