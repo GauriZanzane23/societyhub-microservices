@@ -1,0 +1,21 @@
+-- Run once. Copies data from societyhub_app, which stays as a backup.
+CREATE DATABASE societyhub_auth;
+CREATE TABLE societyhub_auth.users LIKE societyhub_app.users;
+INSERT INTO societyhub_auth.users SELECT * FROM societyhub_app.users;
+CREATE DATABASE societyhub_billing;
+CREATE TABLE societyhub_billing.dues LIKE societyhub_app.dues;
+INSERT INTO societyhub_billing.dues SELECT * FROM societyhub_app.dues;
+CREATE DATABASE societyhub_community;
+CREATE TABLE societyhub_community.notices LIKE societyhub_app.notices;
+INSERT INTO societyhub_community.notices SELECT * FROM societyhub_app.notices;
+CREATE TABLE societyhub_community.events LIKE societyhub_app.events;
+INSERT INTO societyhub_community.events SELECT * FROM societyhub_app.events;
+CREATE TABLE societyhub_community.complaints LIKE societyhub_app.complaints;
+INSERT INTO societyhub_community.complaints SELECT * FROM societyhub_app.complaints;
+CREATE DATABASE societyhub_security;
+CREATE TABLE societyhub_security.visitors LIKE societyhub_app.visitors;
+INSERT INTO societyhub_security.visitors SELECT * FROM societyhub_app.visitors;
+CREATE TABLE societyhub_security.parking LIKE societyhub_app.parking;
+INSERT INTO societyhub_security.parking SELECT * FROM societyhub_app.parking;
+CREATE TABLE societyhub_security.staff LIKE societyhub_app.staff;
+INSERT INTO societyhub_security.staff SELECT * FROM societyhub_app.staff;
