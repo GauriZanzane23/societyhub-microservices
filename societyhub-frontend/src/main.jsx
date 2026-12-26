@@ -169,9 +169,36 @@ function Page({ id, admin, onExpired }) {
   )
 }
 
+function Landing({ onStart }) {
+  const features = [['💳','Maintenance','Track dues for upkeep, water, power and gas.'],['🛠️','Complaints','Raise an issue and follow it until resolved.'],
+    ['📌','Notices and events','Keep every resident informed.'],['🚪','Visitors','Log entries and print payment receipts.'],
+    ['🚗','Parking','Know who holds each slot.'],['👷','Staff directory','Reach the right person quickly.']]
+  return (
+    <div className="landing">
+      <header><b>Green Valley Residency</b><a href="#features">Features</a><a href="#tech">Architecture</a><button onClick={onStart}>Log in</button></header>
+      <section className="banner">
+        <small>SocietyHub · Residential society management</small>
+        <h1>Living well, managed beautifully</h1>
+        <p>One place for residents and administrators to handle daily society life.</p>
+        <button onClick={onStart}>Enter resident portal</button>
+      </section>
+      <section id="features"><h2>What you can do</h2>
+        <div className="grid">{features.map(([i, t, d]) => <div className="tile" key={t}><span>{i}</span><h3>{t}</h3><p>{d}</p></div>)}</div>
+      </section>
+      <section id="tech"><h2>How it is built</h2>
+        <div className="grid">{['Auth','Billing','Community','Security'].map(n => <div className="tile" key={n}><h3>{n} service</h3><p>Java Servlets and JDBC with its own MySQL database.</p></div>)}</div>
+        <p className="stack">React · Vite · Java · Maven · Tomcat · MySQL · GitHub Actions</p>
+      </section>
+      <footer>Green Valley Residency · CDAC project</footer>
+    </div>
+  )
+}
+
 function App() {
+  const [start, setStart] = useState(false)
   const [user, setUser] = useState(null)
   const [page, setPage] = useState('home')
+  if (!user && !start) return <Landing onStart={() => setStart(true)} />
   if (!user) return <Login onLogin={u => { setPage('home'); setUser(u) }} />
   const admin = user.role === 'ADMIN'
   return (
