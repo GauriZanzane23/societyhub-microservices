@@ -1,46 +1,50 @@
-✨ Features
-👩‍💼 Admin	🏠 Resident
-Manage residents and staff	View dues and print receipts
-Create dues, or bill everyone at once	Raise and track complaints
-Post notices and events	Book the clubhouse, gym, pool or lawn
-Resolve complaints	Add visitors
-Record visitor payments and parking	Change password
-🧩 Architecture
-React + Vite
-Vite proxy
-Auth :8081
-societyhub_auth
-Billing :8082
-societyhub_billing
-Community :8083
-societyhub_community
-Security :8084
-societyhub_security
+<div align="center">
 
-Each service follows Controller → Service → Repository → Entity layers.
+# SocietyHub
+### Smart management for residential societies
 
-🛠️ Tech stack
-Layer	Technology
-Frontend	React, Vite
-Backend	Java 21, Spring Boot, Spring Data JPA (Hibernate)
-Advanced Java	Servlet, JDBC and DAO (dues report)
-Database	MySQL, one per service
-Security	Signed login token, PBKDF2 password hashing, role checks
-Tools	Maven, Git, GitHub Actions
-🚀 Run on Windows
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4-6DB33F?logo=springboot&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 
-Requires Java 21, Maven, Node 20+ and MySQL 8.
+</div>
 
-In the MySQL command line, started in the project folder, run once: db/schema.sql, db/split-databases.sql, db/features.sql.
-Create societyhub.properties in your user folder:
-properties
-db.password=your_mysql_password
-admin.password=your_admin_password
-token.secret=a_long_random_text_of_32_or_more_characters
-Check the Java path in run-spring.ps1, then run:
-powershell
-powershell -ExecutionPolicy Bypass -File run-spring.ps1
-Open http://localhost:5173 and log in as admin@example.com.
-🔭 Future scope
+---
 
-Online payment gateway, API gateway, email notifications, Spring Security and automated tests.
+## Features
+
+| Admin | Resident |
+|---|---|
+| Manage residents and staff | View dues and print receipts |
+| Bill all residents at once | Raise and track complaints |
+| Post notices and events | Book clubhouse, gym, pool or lawn |
+| Record visitor payments and parking | Add visitors and change password |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[React + Vite] --> P{Vite proxy}
+  P --> A[Auth 8081] --> DA[(auth DB)]
+  P --> B[Billing 8082] --> DB[(billing DB)]
+  P --> C[Community 8083] --> DC[(community DB)]
+  P --> S[Security 8084] --> DS[(security DB)]
+```
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Vite |
+| Backend | Java 21, Spring Boot, Spring Data JPA, Hibernate |
+| Advanced Java | Servlet, JDBC, DAO |
+| Database | MySQL, one per service |
+| Tools | Maven, Git, GitHub Actions |
+
+## Run on Windows
+
+1. Create the databases: `db/schema.sql`, `db/split-databases.sql`, `db/features.sql`
+2. Set `db.password`, `admin.password` and `token.secret` in `societyhub.properties` in your user folder
+3. Run `powershell -ExecutionPolicy Bypass -File run-spring.ps1`
+4. Open http://localhost:5173
