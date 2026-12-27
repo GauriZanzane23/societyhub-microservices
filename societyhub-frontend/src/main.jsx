@@ -207,8 +207,8 @@ function Landing({ onStart }) {
         <div className="grid">{features.map(([i, t, d]) => <div className="tile" key={t}><span>{i}</span><h3>{t}</h3><p>{d}</p></div>)}</div>
       </section>
       <section id="tech"><h2>How it is built</h2>
-        <div className="grid">{['Auth','Billing','Community','Security'].map(n => <div className="tile" key={n}><h3>{n} service</h3><p>Java Servlets and JDBC with its own MySQL database.</p></div>)}</div>
-        <p className="stack">React · Vite · Java · Maven · Tomcat · MySQL · GitHub Actions</p>
+        <div className="grid">{['Auth','Billing','Community','Security'].map(n => <div className="tile" key={n}><h3>{n} service</h3><p>Spring Boot and Hibernate with its own MySQL database.</p></div>)}</div>
+        <p className="stack">React · Vite · Java · Spring Boot · Hibernate · Maven · MySQL · GitHub Actions</p>
       </section>
       <footer>Green Valley Residency · CDAC project</footer>
     </div>
