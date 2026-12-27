@@ -9,11 +9,13 @@ const PAGES = {
   complaints: ['Complaints', ['resident_id', 'title', 'details', 'status'], true],
   visitors: ['Visitors', ['resident_id', 'visitor_name', 'visit_date', 'entry_time', 'purpose', 'amount', 'pay_mode'], true],
   parking: ['Parking', ['resident_id', 'slot_no', 'vehicle_no']],
+  bookings: ['Facility booking', ['resident_id', 'facility', 'booking_date', 'slot'], true],
   staff: ['Staff directory', ['name', 'job', 'phone']],
   residents: ['Residents', ['name', 'email', 'flat_no', 'phone', 'password']],
 }
-const ICONS = { home: '🏠', notices: '📌', events: '🎉', dues: '💳', complaints: '🛠️', visitors: '🚪', parking: '🚗', staff: '👷', residents: '👥' }
+const ICONS = { bookings: '🏊', home: '🏠', notices: '📌', events: '🎉', dues: '💳', complaints: '🛠️', visitors: '🚪', parking: '🚗', staff: '👷', residents: '👥' }
 const OPTIONS = {
+  bookings: { facility: ['Clubhouse', 'Gym', 'Swimming pool', 'Party lawn'], slot: ['Morning', 'Afternoon', 'Evening'] },
   visitors: { pay_mode: ['Not paid', 'Cash', 'UPI', 'Card'] },
   dues: { type: ['Maintenance', 'Water', 'Electricity', 'Gas'], status: ['Unpaid', 'Paid'] },
   complaints: { status: ['Open', 'In progress', 'Resolved'] },
@@ -73,6 +75,11 @@ function Home({ user, admin, open }) {
       <div className="cards">{cards.map(([k, text, n]) => (
         <button key={k} className={'card ' + k} onClick={() => open(k)}><span>{ICONS[k]}</span><strong>{n}</strong>{text}</button>))}
       </div>
+      {[['Maintenance dues', 'dues', ['Paid', 'Unpaid']], ['Complaints', 'complaints', ['Open', 'In progress', 'Resolved']]].map(([title, k, states]) => (
+        <article key={k}><h4>{title}</h4>{states.map(st => {
+          const n = (data[k] || []).filter(r => r.status === st).length
+          return <p key={st}>{st}: {n}<span style={{ display: 'block', height: 10, borderRadius: 5, background: ['Paid', 'Resolved'].includes(st) ? '#2a9d74' : '#c9a45c', width: `${n / (data[k]?.length || 1) * 100}%` }} /></p>
+        })}</article>))}
       <h3>Latest notices</h3>
       {(data.notices || []).slice(0, 3).map(n => <article key={n.id}><h4>{n.title}</h4><p>{n.body}</p></article>)}
       {data.notices?.length === 0 && <p>No notices yet.</p>}
@@ -143,15 +150,28 @@ function Page({ id, admin, onExpired }) {
           <button>{edit ? 'Save changes' : 'Add'}</button>
           {edit && <button type="button" className="quiet" onClick={() => setEdit(null)}>Cancel</button>}
         </form>)}
+      {admin && id === 'dues' && (
+        <form className="add" onSubmit={async e => {
+          e.preventDefault()
+          const f = Object.fromEntries(new FormData(e.target))
+          const todo = people.filter(p => !rows.some(r => r.resident_id === p.id && r.type === 'Maintenance' && r.due_date === f.due_date))
+          if (!confirm(`Create maintenance bills for ${todo.length} residents?`)) return
+          for (const p of todo) await run('dues', 'POST', { ...f, resident_id: p.id, type: 'Maintenance', status: 'Unpaid' })
+        }}>
+          <label>Monthly amount<input name="amount" type="number" min="1" required /></label>
+          <label>Due date<input name="due_date" type="date" required /></label>
+          <button>Bill all residents</button>
+        </form>)}
       {error && <p role="alert">{error}</p>}
       <input className="search" type="search" placeholder="Search" aria-label="Search" value={search} onChange={e => setSearch(e.target.value)} />
       {!rows ? <p>Loading</p> : !rows.length ? <p>No records yet.</p> : (
         <div className="scroll"><table>
-          <thead><tr>{shown.map(c => <th key={c}>{label(c)}</th>)}{admin && <th />}</tr></thead>
+          <thead><tr>{shown.map(c => <th key={c}>{label(c)}</th>)}{(admin || id === 'dues') && <th />}</tr></thead>
           <tbody>{rows.filter(r => shown.map(c => c === 'status' ? r[c] : show(r, c)).join(' ').toLowerCase().includes(search.toLowerCase())).map(r => (
             <tr key={r.id}>
               {shown.map(c => <td key={c}>{show(r, c)}</td>)}
-              {admin && <td>{id === 'visitors' && r.pay_mode && r.pay_mode !== 'Not paid' && Number(r.amount) > 0 && <button onClick={() => setReceipt(r)}>Receipt</button>} <button onClick={() => setEdit(r)}>Edit</button> <button className="quiet" onClick={() => confirm('Delete this record?') && run(`${id}/${r.id}`, 'DELETE')}>Delete</button></td>}
+              {!admin && id === 'dues' && <td>{r.status === 'Paid' && <button onClick={() => setReceipt(r)}>Receipt</button>}</td>}
+              {admin && <td>{id === 'dues' && r.status === 'Paid' && <button onClick={() => setReceipt(r)}>Receipt</button>}{id === 'visitors' && r.pay_mode && r.pay_mode !== 'Not paid' && Number(r.amount) > 0 && <button onClick={() => setReceipt(r)}>Receipt</button>} <button onClick={() => setEdit(r)}>Edit</button> <button className="quiet" onClick={() => confirm('Delete this record?') && run(`${id}/${r.id}`, 'DELETE')}>Delete</button></td>}
             </tr>))}
           </tbody>
         </table></div>)}
@@ -159,8 +179,9 @@ function Page({ id, admin, onExpired }) {
         <div className="overlay">
           <div className="receipt">
             <h3>Green Valley Residency payment receipt</h3>
-            <p>Receipt no. V-{receipt.id}</p>
-            {['visitor_name', 'visit_date', 'entry_time', 'purpose', 'amount', 'pay_mode'].map(c => (
+            <p>Receipt no. {id === 'dues' ? 'M' : 'V'}-{receipt.id}</p>
+            {admin && id === 'dues' && <p><b>Resident:</b> {show(receipt, 'resident_id')}</p>}
+            {(id === 'dues' ? ['type', 'amount', 'due_date'] : ['visitor_name', 'visit_date', 'entry_time', 'purpose', 'amount', 'pay_mode']).map(c => (
               <p key={c}><b>{label(c)}:</b> {c === 'amount' ? '₹' : ''}{receipt[c]}</p>))}
             <button onClick={() => window.print()}>Print</button> <button className="quiet" onClick={() => setReceipt(null)}>Close</button>
           </div>
@@ -194,6 +215,24 @@ function Landing({ onStart }) {
   )
 }
 
+function Password() {
+  const [msg, setMsg] = useState('')
+  return (
+    <main><h2>Change password</h2>
+      <form className="add" onSubmit={e => {
+        e.preventDefault()
+        const form = e.target
+        api('password', 'POST', Object.fromEntries(new FormData(form))).then(() => { form.reset(); setMsg('Password changed.') }, x => setMsg(x.message))
+      }}>
+        <label>Current password<input name="current" type="password" required /></label>
+        <label>New password<input name="next" type="password" minLength="8" required /></label>
+        <button>Change</button>
+      </form>
+      <p role="status">{msg}</p>
+    </main>
+  )
+}
+
 function App() {
   const [start, setStart] = useState(false)
   const [user, setUser] = useState(null)
@@ -207,9 +246,10 @@ function App() {
         <h1>Green Valley Residency</h1>
         {['home', ...Object.keys(PAGES)].filter(k => admin || k !== 'residents').map(k => (
           <button key={k} aria-current={k === page ? 'page' : undefined} onClick={() => setPage(k)}><span>{ICONS[k]}</span>{PAGES[k]?.[0] || 'Dashboard'}</button>))}
+        {!admin && <button onClick={() => setPage('password')}>🔑 Change password</button>}
         <button onClick={() => api('logout', 'POST').finally(() => setUser(null))}>Log out {user.name}</button>
       </nav>
-      {page === 'home'
+      {page === 'password' ? <Password /> : page === 'home'
         ? <Home user={user} admin={admin} open={setPage} />
         : <Page key={page} id={page} admin={admin} onExpired={() => setUser(null)} />}
     </div>
